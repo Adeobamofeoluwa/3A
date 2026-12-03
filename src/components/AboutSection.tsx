@@ -1,12 +1,18 @@
 import { useSettings } from '../context/SettingsContext'
+import SectionVideoBackground from './SectionVideoBackground'
 
 export default function AboutSection() {
   const { settings } = useSettings()
   const primary = settings?.primary_color || '#8B6F47'
 
   return (
-    <section id="about" className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
-      <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+    <SectionVideoBackground
+      videoUrl={settings?.about_video_url}
+      overlayColor="rgba(255,255,255,0.88)"
+      className="py-20 px-4 sm:px-6 lg:px-8"
+    >
+      <section id="about" className="py-0">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
         {/* Image */}
         <div className="relative">
           <div className="rounded-2xl overflow-hidden shadow-xl">
@@ -45,7 +51,8 @@ export default function AboutSection() {
               'At 3A Furniture Workshop, we believe furniture should be more than functional — it should be a work of art.'}
           </p>
         </div>
-      </div>
-    </section>
+        </div>
+      </section>
+    </SectionVideoBackground>
   )
 }

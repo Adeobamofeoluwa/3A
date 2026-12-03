@@ -2,15 +2,16 @@ import { useState, useEffect } from 'react'
 import { useSettings } from '../../context/SettingsContext'
 import { supabase } from '../../lib/supabase'
 import type { SiteSettings } from '../../lib/types'
-import { Save, Loader2, Check, Palette, Image as ImageIcon, Type, Mail, Lock, Link2, Eye, EyeOff } from 'lucide-react'
+import { Save, Loader2, Check, Palette, Image as ImageIcon, Type, Mail, Lock, Eye, EyeOff, KeyRound, ShieldCheck, Circle, Square, Square as RoundedSquare, Video } from 'lucide-react'
 import ImageUpload from '../../lib/ImageUpload'
+import VideoUpload from '../../lib/VideoUpload'
 
 interface SettingsManagerProps {
   onRefresh: () => Promise<void>
   saveFnRef?: React.MutableRefObject<(() => Promise<void>) | null>
 }
 
-type Section = 'content' | 'images' | 'colors' | 'contact' | 'footer' | 'security'
+type Section = 'content' | 'images' | 'videos' | 'colors' | 'contact' | 'security'
 
 export default function SettingsManager({ onRefresh, saveFnRef }: SettingsManagerProps) {
   const { settings } = useSettings()
@@ -18,7 +19,6 @@ export default function SettingsManager({ onRefresh, saveFnRef }: SettingsManage
   const [form, setForm] = useState<Partial<SiteSettings>>({})
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
-  const [showPasswords, setShowPasswords] = useState(false)
 
   useEffect(() => {
     if (settings) {
@@ -52,13 +52,18 @@ export default function SettingsManager({ onRefresh, saveFnRef }: SettingsManage
         secondary_color: form.secondary_color,
         accent_color: form.accent_color,
         footer_text: form.footer_text,
-        admin_link_label: form.admin_link_label,
-        admin_link_visible: form.admin_link_visible,
-        admin_username: form.admin_username,
-        admin_password: form.admin_password,
         instagram_url: form.instagram_url,
         facebook_url: form.facebook_url,
         whatsapp_url: form.whatsapp_url,
+        logo_border_radius: form.logo_border_radius,
+        favicon_url: form.favicon_url,
+        hero_video_url: form.hero_video_url,
+        services_video_url: form.services_video_url,
+        about_video_url: form.about_video_url,
+        stats_video_url: form.stats_video_url,
+        testimonials_video_url: form.testimonials_video_url,
+        quote_video_url: form.quote_video_url,
+        contact_video_url: form.contact_video_url,
         updated_at: new Date().toISOString(),
       })
       .eq('id', 1)
@@ -78,10 +83,10 @@ export default function SettingsManager({ onRefresh, saveFnRef }: SettingsManage
   const sections: { id: Section; label: string; icon: typeof Type }[] = [
     { id: 'content', label: 'Text & Content', icon: Type },
     { id: 'images', label: 'Images', icon: ImageIcon },
+    { id: 'videos', label: 'Section Videos', icon: Video },
     { id: 'colors', label: 'Colors', icon: Palette },
-    { id: 'contact', label: 'Contact & Social', icon: Mail },
-    { id: 'footer', label: 'Footer & Admin Link', icon: Link2 },
-    { id: 'security', label: 'Admin Credentials', icon: Lock },
+    { id: 'contact', label: 'Contact & Footer', icon: Mail },
+    { id: 'security', label: 'Email & Password', icon: ShieldCheck },
   ]
 
   const [activeSection, setActiveSection] = useState<Section>('content')
@@ -185,20 +190,138 @@ export default function SettingsManager({ onRefresh, saveFnRef }: SettingsManage
             label="Logo (shown in navbar & footer)"
             primaryColor={primary}
             previewHeight="h-28"
+            allowUrl={false}
+          />
+
+          {/* Logo Shape */}
+          <div>
+            <label className="block text-xs font-medium text-stone-500 mb-2">Logo Shape</label>
+            <div className="flex gap-2">
+              {([
+                { value: 'circle', label: 'Circle', icon: Circle },
+                { value: 'rounded', label: 'Rounded', icon: RoundedSquare },
+                { value: 'square', label: 'Square', icon: Square },
+              ] as const).map((shape) => (
+                <button
+                  key={shape.value}
+                  type="button"
+                  onClick={() => update('logo_border_radius', shape.value)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all border ${
+                    (form.logo_border_radius || 'rounded') === shape.value
+                      ? 'text-white border-transparent'
+                      : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'
+                  }`}
+                  style={(form.logo_border_radius || 'rounded') === shape.value ? { backgroundColor: primary } : {}}
+                >
+                  <shape.icon className="w-4 h-4" />
+                  {shape.label}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 flex items-center gap-3">
+              <p className="text-xs text-stone-400">Preview:</p>
+              {form.logo_url ? (
+                <img
+                  src={form.logo_url}
+                  alt="Logo preview"
+                  className="h-10 w-10 object-contain"
+                  style={{
+                    borderRadius:
+                      (form.logo_border_radius || 'rounded') === 'circle' ? '50%' :
+                      (form.logo_border_radius || 'rounded') === 'square' ? '0' : '8px',
+                  }}
+                />
+              ) : (
+                <div
+                  className="h-10 w-10 bg-stone-200 flex items-center justify-center text-stone-400 text-xs"
+                  style={{
+                    borderRadius:
+                      (form.logo_border_radius || 'rounded') === 'circle' ? '50%' :
+                      (form.logo_border_radius || 'rounded') === 'square' ? '0' : '8px',
+                  }}
+                >
+                  Logo
+                </div>
+              )}
+            </div>
+          </div>
+
+          <ImageUpload
+            value={form.favicon_url || ''}
+            onChange={(url) => update('favicon_url', url)}
+            label="Favicon (browser tab icon)"
+            primaryColor={primary}
+            previewHeight="h-20"
+            allowUrl={false}
           />
           <ImageUpload
             value={form.hero_image_url || ''}
             onChange={(url) => update('hero_image_url', url)}
-            label="Hero Background Image (upload or paste URL)"
+            label="Hero Background Image (used when no hero video is set)"
             primaryColor={primary}
             previewHeight="h-32"
+            allowUrl={false}
           />
           <ImageUpload
             value={form.about_image_url || ''}
             onChange={(url) => update('about_image_url', url)}
-            label="About Section Image (upload or paste URL)"
+            label="About Section Image"
             primaryColor={primary}
             previewHeight="h-32"
+            allowUrl={false}
+          />
+        </div>
+      )}
+
+      {/* Videos Section */}
+      {activeSection === 'videos' && (
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-stone-100 space-y-4">
+          <h3 className="font-semibold text-stone-800 mb-1">Section Background Videos</h3>
+          <p className="text-sm text-stone-500">
+            Upload a background video for each section of the homepage. Each video plays only when
+            its section is on screen. If a section has no video, it falls back to its image or color.
+          </p>
+          <VideoUpload
+            value={form.hero_video_url || ''}
+            onChange={(url) => update('hero_video_url', url)}
+            label="Hero Section Video"
+            primaryColor={primary}
+          />
+          <VideoUpload
+            value={form.services_video_url || ''}
+            onChange={(url) => update('services_video_url', url)}
+            label="Services Section Video"
+            primaryColor={primary}
+          />
+          <VideoUpload
+            value={form.about_video_url || ''}
+            onChange={(url) => update('about_video_url', url)}
+            label="About Section Video"
+            primaryColor={primary}
+          />
+          <VideoUpload
+            value={form.stats_video_url || ''}
+            onChange={(url) => update('stats_video_url', url)}
+            label="Stats Section Video"
+            primaryColor={primary}
+          />
+          <VideoUpload
+            value={form.testimonials_video_url || ''}
+            onChange={(url) => update('testimonials_video_url', url)}
+            label="Testimonials Section Video"
+            primaryColor={primary}
+          />
+          <VideoUpload
+            value={form.quote_video_url || ''}
+            onChange={(url) => update('quote_video_url', url)}
+            label="Quote Section Video"
+            primaryColor={primary}
+          />
+          <VideoUpload
+            value={form.contact_video_url || ''}
+            onChange={(url) => update('contact_video_url', url)}
+            label="Contact Section Video"
+            primaryColor={primary}
           />
         </div>
       )}
@@ -295,10 +418,10 @@ export default function SettingsManager({ onRefresh, saveFnRef }: SettingsManage
         </div>
       )}
 
-      {/* Contact & Social Section */}
+      {/* Contact & Footer Section */}
       {activeSection === 'contact' && (
         <div className="bg-white rounded-xl p-6 shadow-sm border border-stone-100 space-y-4">
-          <h3 className="font-semibold text-stone-800 mb-2">Contact & Social Links</h3>
+          <h3 className="font-semibold text-stone-800 mb-2">Contact, Social & Footer</h3>
           <div>
             <label className="block text-xs font-medium text-stone-500 mb-1">
               Contact Email (where messages get sent)
@@ -347,13 +470,6 @@ export default function SettingsManager({ onRefresh, saveFnRef }: SettingsManage
               style={ringStyle}
             />
           </div>
-        </div>
-      )}
-
-      {/* Footer & Admin Link Section */}
-      {activeSection === 'footer' && (
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-stone-100 space-y-4">
-          <h3 className="font-semibold text-stone-800 mb-2">Footer & Admin Link</h3>
           <div>
             <label className="block text-xs font-medium text-stone-500 mb-1">Footer Text</label>
             <input
@@ -364,72 +480,12 @@ export default function SettingsManager({ onRefresh, saveFnRef }: SettingsManage
               style={ringStyle}
             />
           </div>
-          <div>
-            <label className="block text-xs font-medium text-stone-500 mb-1">Admin Link Label</label>
-            <input
-              type="text"
-              value={form.admin_link_label || ''}
-              onChange={(e) => update('admin_link_label', e.target.value)}
-              placeholder="Admin"
-              className={inputClass}
-              style={ringStyle}
-            />
-            <p className="text-xs text-stone-400 mt-1">
-              This is the text shown on the footer link that leads to the admin panel.
-            </p>
-          </div>
-          <div>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.admin_link_visible ?? true}
-                onChange={(e) => update('admin_link_visible', e.target.checked)}
-                className="w-4 h-4 rounded"
-              />
-              <span className="text-sm text-stone-700">Show admin link in footer</span>
-            </label>
-            <p className="text-xs text-stone-400 mt-1 ml-6">
-              If hidden, you can still access the admin panel by going to /admin directly.
-            </p>
-          </div>
         </div>
       )}
 
       {/* Security Section */}
       {activeSection === 'security' && (
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-stone-100 space-y-4">
-          <h3 className="font-semibold text-stone-800 mb-2">Admin Credentials</h3>
-          <p className="text-sm text-stone-500">
-            Change your admin panel username and password. Make sure to remember these — you'll need them to log in.
-          </p>
-          <div>
-            <label className="block text-xs font-medium text-stone-500 mb-1">Admin Username</label>
-            <input
-              type={showPasswords ? 'text' : 'password'}
-              value={form.admin_username || ''}
-              onChange={(e) => update('admin_username', e.target.value)}
-              className={inputClass}
-              style={ringStyle}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-stone-500 mb-1">Admin Password</label>
-            <input
-              type={showPasswords ? 'text' : 'password'}
-              value={form.admin_password || ''}
-              onChange={(e) => update('admin_password', e.target.value)}
-              className={inputClass}
-              style={ringStyle}
-            />
-          </div>
-          <button
-            onClick={() => setShowPasswords(!showPasswords)}
-            className="flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-700 transition-colors"
-          >
-            {showPasswords ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            {showPasswords ? 'Hide' : 'Show'} credentials
-          </button>
-        </div>
+        <PasswordChangeSection primary={primary} />
       )}
 
       {/* Save Button */}
@@ -454,6 +510,222 @@ export default function SettingsManager({ onRefresh, saveFnRef }: SettingsManage
             </>
           )}
         </button>
+      </div>
+    </div>
+  )
+}
+
+function PasswordChangeSection({ primary }: { primary: string }) {
+  const [currentEmail, setCurrentEmail] = useState('')
+  const [newEmail, setNewEmail] = useState('')
+  const [confirmNewEmail, setConfirmNewEmail] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmNewPassword, setConfirmNewPassword] = useState('')
+  const [showPasswords, setShowPasswords] = useState(false)
+  const [changing, setChanging] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user?.email) setCurrentEmail(data.user.email)
+    })
+  }, [])
+
+  async function handleUpdateEmail(e: React.FormEvent) {
+    e.preventDefault()
+    setChanging(true)
+    setError('')
+    setMessage('')
+
+    if (newEmail !== confirmNewEmail) {
+      setError('Email addresses do not match.')
+      setChanging(false)
+      return
+    }
+
+    const { error: updateError } = await supabase.auth.updateUser({ email: newEmail })
+
+    setChanging(false)
+
+    if (updateError) {
+      setError(updateError.message || 'Failed to change email.')
+      return
+    }
+
+    setMessage('Email changed successfully.')
+    setNewEmail('')
+    setConfirmNewEmail('')
+  }
+
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault()
+    setChanging(true)
+    setError('')
+    setMessage('')
+
+    if (newPassword !== confirmNewPassword) {
+      setError('Passwords do not match.')
+      setChanging(false)
+      return
+    }
+
+    if (newPassword.length < 8) {
+      setError('Password must be at least 8 characters.')
+      setChanging(false)
+      return
+    }
+
+    const { error: updateError } = await supabase.auth.updateUser({
+      password: newPassword,
+    })
+
+    setChanging(false)
+
+    if (updateError) {
+      setError(updateError.message || 'Failed to change password.')
+      return
+    }
+
+    setMessage('Password changed successfully. Use your new password next time you sign in.')
+    setNewPassword('')
+    setConfirmNewPassword('')
+  }
+
+  const inputClass = 'w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 text-sm'
+  const ringStyle = { '--tw-ring-color': primary } as React.CSSProperties
+
+  return (
+    <div className="bg-white rounded-xl p-6 shadow-sm border border-stone-100 space-y-8">
+      <div className="space-y-4">
+        <h3 className="font-semibold text-stone-800">Admin Email</h3>
+        <p className="text-sm text-stone-500">
+          Current email: <span className="font-medium text-stone-700">{currentEmail || 'Loading…'}</span>
+        </p>
+
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg p-3">
+            {error}
+          </div>
+        )}
+
+        {message && (
+          <div className="bg-green-50 border border-green-200 text-green-600 text-sm rounded-lg p-3">
+            {message}
+          </div>
+        )}
+
+        <form onSubmit={handleUpdateEmail} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-stone-500 mb-1">New Email</label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+              <input
+                type="email"
+                required
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+                className={`${inputClass} pl-9`}
+                style={ringStyle}
+                placeholder="Enter new email"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-stone-500 mb-1">Confirm New Email</label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+              <input
+                type="email"
+                required
+                value={confirmNewEmail}
+                onChange={(e) => setConfirmNewEmail(e.target.value)}
+                className={`${inputClass} pl-9`}
+                style={ringStyle}
+                placeholder="Re-enter new email"
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            disabled={changing}
+            className="flex items-center gap-2 px-6 py-3 rounded-lg text-white font-medium text-sm transition-all hover:opacity-90 disabled:opacity-50"
+            style={{ backgroundColor: primary }}
+          >
+            {changing ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <>
+                <Mail className="w-4 h-4" />
+                Change Email
+              </>
+            )}
+          </button>
+        </form>
+      </div>
+
+      <div className="border-t border-stone-100 pt-6 space-y-4">
+        <h3 className="font-semibold text-stone-800">Change Admin Password</h3>
+        <p className="text-sm text-stone-500">
+          Use a strong password of at least 8 characters.
+        </p>
+
+        <form onSubmit={handleChangePassword} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-stone-500 mb-1">New Password</label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                required
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className={`${inputClass} pl-9 pr-9`}
+                style={ringStyle}
+                placeholder="Enter new password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPasswords(!showPasswords)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+              >
+                {showPasswords ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-stone-500 mb-1">Confirm New Password</label>
+            <div className="relative">
+              <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                required
+                value={confirmNewPassword}
+                onChange={(e) => setConfirmNewPassword(e.target.value)}
+                className={`${inputClass} pl-9 pr-9`}
+                style={ringStyle}
+                placeholder="Re-enter new password"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={changing}
+            className="flex items-center gap-2 px-6 py-3 rounded-lg text-white font-medium text-sm transition-all hover:opacity-90 disabled:opacity-50"
+            style={{ backgroundColor: primary }}
+          >
+            {changing ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <>
+                <ShieldCheck className="w-4 h-4" />
+                Change Password
+              </>
+            )}
+          </button>
+        </form>
       </div>
     </div>
   )

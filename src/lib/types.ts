@@ -9,6 +9,7 @@ export interface Work {
   status: string | null
   image_url: string | null
   gallery_urls: string[] | null
+  model_url: string | null
   featured: boolean
   display_order: number
   created_at: string
@@ -106,11 +107,18 @@ export interface SiteSettings {
   footer_text: string
   admin_link_label: string
   admin_link_visible: boolean
-  admin_username: string
-  admin_password: string
   instagram_url: string
   facebook_url: string
   whatsapp_url: string
+  logo_border_radius: string | null
+  favicon_url: string | null
+  hero_video_url: string | null
+  services_video_url: string | null
+  about_video_url: string | null
+  stats_video_url: string | null
+  testimonials_video_url: string | null
+  quote_video_url: string | null
+  contact_video_url: string | null
   created_at: string
   updated_at: string
 }

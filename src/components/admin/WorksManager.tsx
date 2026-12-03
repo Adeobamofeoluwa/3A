@@ -16,6 +16,7 @@ import {
   Image as ImageIcon,
 } from 'lucide-react'
 import ImageUpload from '../../lib/ImageUpload'
+import ModelUpload from '../../lib/ModelUpload'
 
 interface WorksManagerProps {
   works: Work[]
@@ -34,6 +35,7 @@ const emptyWork = {
   status: 'available',
   image_url: '',
   gallery_urls: [] as string[],
+  model_url: '',
   featured: false,
   display_order: 0,
 }
@@ -63,6 +65,7 @@ export default function WorksManager({ works, onRefresh, saveFnRef, onSaveAvaila
       status: work.status || 'available',
       image_url: work.image_url || '',
       gallery_urls: work.gallery_urls || [],
+      model_url: work.model_url || '',
       featured: work.featured,
       display_order: work.display_order,
     })
@@ -91,6 +94,7 @@ export default function WorksManager({ works, onRefresh, saveFnRef, onSaveAvaila
           status: formData.status,
           image_url: formData.image_url || null,
           gallery_urls: formData.gallery_urls.filter(Boolean),
+          model_url: formData.model_url || null,
           featured: formData.featured,
           display_order: formData.display_order,
           updated_at: new Date().toISOString(),
@@ -107,6 +111,7 @@ export default function WorksManager({ works, onRefresh, saveFnRef, onSaveAvaila
         status: formData.status,
         image_url: formData.image_url || null,
         gallery_urls: formData.gallery_urls.filter(Boolean),
+        model_url: formData.model_url || null,
         featured: formData.featured,
         display_order: formData.display_order,
       })
@@ -365,6 +370,14 @@ export default function WorksManager({ works, onRefresh, saveFnRef, onSaveAvaila
                   />
                 </div>
               </div>
+
+              {/* 3D Model Upload */}
+              <ModelUpload
+                value={formData.model_url}
+                onChange={(url) => setFormData({ ...formData, model_url: url })}
+                label="3D Model (shows as interactive preview in details view)"
+                primaryColor={primary}
+              />
 
               <div>
                 <label className="flex items-center gap-2 cursor-pointer">

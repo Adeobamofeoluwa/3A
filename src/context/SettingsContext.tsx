@@ -20,7 +20,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const fetchSettings = async () => {
     const { data, error } = await supabase
-      .from('site_settings')
+      .from('public_site_settings')
       .select('*')
       .eq('id', 1)
       .maybeSingle()
@@ -34,6 +34,19 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     fetchSettings()
   }, [])
+
+  // Update favicon when settings change
+  useEffect(() => {
+    if (settings?.favicon_url) {
+      let link = document.querySelector<HTMLLinkElement>("link[rel='icon']")
+      if (!link) {
+        link = document.createElement('link')
+        link.rel = 'icon'
+        document.head.appendChild(link)
+      }
+      link.href = settings.favicon_url
+    }
+  }, [settings?.favicon_url])
 
   return (
     <SettingsContext.Provider value={{ settings, loading, refresh: fetchSettings }}>

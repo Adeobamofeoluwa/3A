@@ -3,7 +3,8 @@ import type { Work, WorkReview } from '../lib/types'
 import { useSettings } from '../context/SettingsContext'
 import { supabase } from '../lib/supabase'
 import { sendNotification } from '../lib/notify'
-import { X, Heart, Star, ShoppingBag, MessageSquare, Send, Loader2 } from 'lucide-react'
+import { X, Heart, Star, ShoppingBag, MessageSquare, Send, Loader2, Box } from 'lucide-react'
+import ModelViewer from './ModelViewer'
 
 interface WorkModalProps {
   work: Work
@@ -15,7 +16,7 @@ interface WorkModalProps {
   onReviewSubmit: (workId: string, name: string, rating: number, comment: string) => Promise<any>
 }
 
-type Tab = 'details' | 'review' | 'book'
+type Tab = 'details' | 'review' | 'book' | 'model'
 
 export default function WorkModal({
   work,
@@ -205,6 +206,20 @@ export default function WorkModal({
 
             {/* Tabs */}
             <div className="flex gap-1 border-b border-stone-200 mb-4">
+              {work.model_url && (
+                <button
+                  onClick={() => setActiveTab('model')}
+                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-all border-b-2 -mb-px ${
+                    activeTab === 'model'
+                      ? 'text-stone-800'
+                      : 'text-stone-400 border-transparent hover:text-stone-600'
+                  }`}
+                  style={activeTab === 'model' ? { borderColor: primary } : {}}
+                >
+                  <Box className="w-4 h-4" />
+                  3D Preview
+                </button>
+              )}
               {([
                 { id: 'details' as Tab, label: 'Reviews', icon: MessageSquare },
                 { id: 'review' as Tab, label: 'Leave Review', icon: Star },
@@ -228,6 +243,10 @@ export default function WorkModal({
 
             {/* Tab Content */}
             <div className="flex-1 overflow-y-auto max-h-[300px]">
+              {activeTab === 'model' && work.model_url && (
+                <ModelViewer url={work.model_url} className="h-72 rounded-xl bg-stone-50" />
+              )}
+
               {activeTab === 'details' && (
                 <div className="space-y-3">
                   {reviews.length === 0 ? (

@@ -1,4 +1,4 @@
-const CACHE_NAME = '3a-furniture-v1';
+const CACHE_NAME = '3a-furniture-v4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

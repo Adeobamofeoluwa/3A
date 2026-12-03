@@ -1,10 +1,8 @@
 import { useSettings } from '../context/SettingsContext'
-import { useNavigate, Link } from 'react-router-dom'
-import { Lock } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 export default function Footer() {
   const { settings } = useSettings()
-  const navigate = useNavigate()
   const secondary = settings?.secondary_color || '#3E2C1C'
 
   return (
@@ -21,6 +19,12 @@ export default function Footer() {
                 src={settings.logo_url}
                 alt={settings?.site_name || 'Logo'}
                 className="h-10 w-auto object-contain mb-3"
+                style={{
+                  borderRadius:
+                    settings?.logo_border_radius === 'circle' ? '50%'
+                    : settings?.logo_border_radius === 'square' ? '0'
+                    : '8px',
+                }}
               />
             ) : (
               <div className="flex items-center gap-2.5 mb-3">
@@ -48,9 +52,9 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#gallery" className="text-white/70 hover:text-white text-sm transition-colors">
+                <Link to="/gallery" className="text-white/70 hover:text-white text-sm transition-colors">
                   Collection
-                </a>
+                </Link>
               </li>
               <li>
                 <Link to="/exhibitions" className="text-white/70 hover:text-white text-sm transition-colors">
@@ -118,18 +122,6 @@ export default function Footer() {
           <p className="text-white/50 text-sm">
             {settings?.footer_text || '3A Furniture Workshop — Handcrafted with care.'}
           </p>
-
-          {/* Admin Link */}
-          {settings?.admin_link_visible !== false && (
-            <button
-              onClick={() => navigate('/admin')}
-              className="flex items-center gap-1.5 text-white/40 hover:text-white/70 text-xs transition-all group"
-              title="Admin Panel"
-            >
-              <Lock className="w-3 h-3 group-hover:scale-110 transition-transform" />
-              {settings?.admin_link_label || 'Admin'}
-            </button>
-          )}
         </div>
       </div>
     </footer>

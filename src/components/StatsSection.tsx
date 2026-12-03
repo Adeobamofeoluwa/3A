@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSettings } from '../context/SettingsContext'
+import SectionVideoBackground from './SectionVideoBackground'
 
 interface Stat {
   value: number
@@ -71,16 +72,17 @@ export default function StatsSection() {
   }, [])
 
   return (
-    <section
-      ref={sectionRef}
+    <SectionVideoBackground
+      videoUrl={settings?.stats_video_url}
+      fallbackColor={settings?.secondary_color || '#3E2C1C'}
+      overlayColor="rgba(62,44,28,0.75)"
       className="py-16 px-4 sm:px-6 lg:px-8"
-      style={{ backgroundColor: settings?.secondary_color || '#3E2C1C' }}
     >
-      <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8">
+      <div ref={sectionRef} className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8">
         {stats.map((stat) => (
           <StatItem key={stat.label} stat={stat} start={visible} color={accent} />
         ))}
       </div>
-    </section>
+    </SectionVideoBackground>
   )
 }

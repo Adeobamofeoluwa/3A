@@ -17,6 +17,7 @@ import {
   Download,
   X,
   Bell,
+  Loader2,
 } from 'lucide-react'
 import WorksManager from '../components/admin/WorksManager'
 import ExhibitionsManager from '../components/admin/ExhibitionsManager'
@@ -50,15 +51,27 @@ export default function AdminPanel() {
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null)
   const [showInstallBanner, setShowInstallBanner] = useState(false)
 
-  useEffect(() => {
-    if (sessionStorage.getItem('admin_authed') !== 'true') {
-      navigate('/admin')
-    }
-  }, [navigate])
+  const [authChecked, setAuthChecked] = useState(false)
 
   useEffect(() => {
-    fetchAll()
-  }, [])
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) {
+        navigate('/admin')
+        return
+      }
+      setAuthChecked(true)
+      fetchAll()
+    })()
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || !session) {
+        navigate('/admin')
+      }
+    })
+
+    return () => subscription.unsubscribe()
+  }, [navigate])
 
   // PWA install prompt
   useEffect(() => {
@@ -117,7 +130,7 @@ export default function AdminPanel() {
   }
 
   function handleLogout() {
-    sessionStorage.removeItem('admin_authed')
+    supabase.auth.signOut()
     navigate('/admin')
   }
 
@@ -158,6 +171,14 @@ export default function AdminPanel() {
     quotes: 'Quote Requests',
     messages: 'Messages & Bookings',
     settings: 'Site Settings',
+  }
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-stone-100">
+        <Loader2 className="w-8 h-8 animate-spin" style={{ color: primary }} />
+      </div>
+    )
   }
 
   return (

@@ -1,2 +1,5 @@
 [functions.send-notification]
 verify_jwt = false
+
+[functions.setup-admin]
+verify_jwt = false

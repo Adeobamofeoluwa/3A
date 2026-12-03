@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useSettings } from '../context/SettingsContext'
+import SectionVideoBackground from './SectionVideoBackground'
 import type { Testimonial } from '../lib/types'
 import { Star, Quote, Loader2 } from 'lucide-react'
 
@@ -26,19 +27,30 @@ export default function TestimonialsSection() {
 
   if (loading) {
     return (
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-stone-50">
-        <div className="flex justify-center">
+      <SectionVideoBackground
+        videoUrl={settings?.testimonials_video_url}
+        fallbackColor="#fafaf9"
+        overlayColor="rgba(250,250,249,0.85)"
+        className="py-20 px-4 sm:px-6 lg:px-8"
+      >
+        <div className="flex justify-center py-8">
           <Loader2 className="w-8 h-8 animate-spin text-stone-400" />
         </div>
-      </section>
+      </SectionVideoBackground>
     )
   }
 
   if (testimonials.length === 0) return null
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-stone-50">
-      <div className="max-w-7xl mx-auto">
+    <SectionVideoBackground
+      videoUrl={settings?.testimonials_video_url}
+      fallbackColor="#fafaf9"
+      overlayColor="rgba(250,250,249,0.85)"
+      className="py-20 px-4 sm:px-6 lg:px-8"
+    >
+      <section className="py-0">
+        <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
           <p className="text-sm uppercase tracking-[0.2em] mb-3" style={{ color: primary }}>
             What Our Clients Say
@@ -89,7 +101,8 @@ export default function TestimonialsSection() {
             </div>
           ))}
         </div>
-      </div>
-    </section>
+        </div>
+      </section>
+    </SectionVideoBackground>
   )
 }

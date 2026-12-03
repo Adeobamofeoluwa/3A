@@ -16,10 +16,14 @@ import StatsSection from '../components/StatsSection'
 import TestimonialsSection from '../components/TestimonialsSection'
 import QuoteSection from '../components/QuoteSection'
 import Footer from '../components/Footer'
+import DoorIntro from '../components/DoorIntro'
+import ScrollSection from '../components/ScrollSection'
+import TiltCard from '../components/TiltCard'
 import { Search, X, Loader2 } from 'lucide-react'
 
 export default function HomePage() {
   const { settings, loading } = useSettings()
+  const [showIntro, setShowIntro] = useState(() => !sessionStorage.getItem('introShown'))
   const [works, setWorks] = useState<Work[]>([])
   const [likes, setLikes] = useState<Record<string, boolean>>({})
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({})
@@ -160,12 +164,23 @@ export default function HomePage() {
     )
   }
 
+  if (showIntro) {
+    return (
+      <DoorIntro
+        onComplete={() => {
+          sessionStorage.setItem('introShown', '1')
+          setShowIntro(false)
+        }}
+      />
+    )
+  }
+
   return (
     <div className="min-h-screen bg-stone-50">
       <Navbar />
       <Hero />
 
-      {/* Gallery Section */}
+      {/* Gallery Section — scrolls freely, no slide-locking */}
       <section id="gallery" className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center mb-12">
           <h2
@@ -231,27 +246,29 @@ export default function HomePage() {
           <div className="masonry-grid">
             {filteredWorks.map((work) => (
               <div key={work.id} className="masonry-item animate-fade-in">
-                <WorkCard
-                  work={work}
-                  liked={likes[work.id] || false}
-                  likeCount={likeCounts[work.id] || 0}
-                  onLike={() => toggleLike(work.id)}
-                  onClick={() => openWorkModal(work)}
-                />
+                <TiltCard>
+                  <WorkCard
+                    work={work}
+                    liked={likes[work.id] || false}
+                    likeCount={likeCounts[work.id] || 0}
+                    onLike={() => toggleLike(work.id)}
+                    onClick={() => openWorkModal(work)}
+                  />
+                </TiltCard>
               </div>
             ))}
           </div>
         )}
       </section>
 
-      <ServicesSection onQuoteRequest={scrollToQuote} />
-      <StatsSection />
-      <AboutSection />
-      <ExhibitionsSection />
-      <TestimonialsSection />
-      <QuoteSection ref={quoteRef} />
-      <ContactSection />
-      <Footer />
+      <ScrollSection><ServicesSection onQuoteRequest={scrollToQuote} /></ScrollSection>
+      <ScrollSection><StatsSection /></ScrollSection>
+      <ScrollSection><AboutSection /></ScrollSection>
+      <ScrollSection><ExhibitionsSection /></ScrollSection>
+      <ScrollSection><TestimonialsSection /></ScrollSection>
+      <ScrollSection><QuoteSection ref={quoteRef} /></ScrollSection>
+      <ScrollSection><ContactSection /></ScrollSection>
+      <ScrollSection><Footer /></ScrollSection>
 
       {selectedWork && (
         <WorkModal

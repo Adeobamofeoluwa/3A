@@ -1,4 +1,5 @@
 import { useSettings } from '../context/SettingsContext'
+import SectionVideoBackground from './SectionVideoBackground'
 import { Check, ArrowRight } from 'lucide-react'
 
 interface Service {
@@ -73,8 +74,13 @@ export default function ServicesSection({ onQuoteRequest }: ServicesSectionProps
   const secondary = settings?.secondary_color || '#3E2C1C'
 
   return (
-    <section id="services" className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
-      <div className="max-w-7xl mx-auto">
+    <SectionVideoBackground
+      videoUrl={settings?.services_video_url}
+      overlayColor="rgba(255,255,255,0.9)"
+      className="py-20 px-4 sm:px-6 lg:px-8"
+    >
+      <section id="services" className="py-0">
+        <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
           <p className="text-sm uppercase tracking-[0.2em] mb-3" style={{ color: primary }}>
             What We Offer
@@ -153,7 +159,8 @@ export default function ServicesSection({ onQuoteRequest }: ServicesSectionProps
             )
           })}
         </div>
-      </div>
-    </section>
+        </div>
+      </section>
+    </SectionVideoBackground>
   )
 }

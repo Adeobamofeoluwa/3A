@@ -19,7 +19,7 @@ export default function Navbar() {
   const navLinks = [
     { label: 'Home', hash: 'top', to: '/' },
     { label: 'Services', hash: 'services', to: '/' },
-    { label: 'Collection', hash: 'gallery', to: '/' },
+    { label: 'Collection', to: '/gallery' },
     { label: 'Booths', to: '/exhibitions' },
     { label: 'About', hash: 'about', to: '/' },
     { label: 'Quote', hash: 'quote', to: '/' },
@@ -40,6 +40,10 @@ export default function Navbar() {
 
   const linkColor = scrolled ? '#444' : '#fff'
 
+  const logoRadius = settings?.logo_border_radius === 'circle' ? '50%'
+    : settings?.logo_border_radius === 'square' ? '0'
+    : '8px'
+
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
@@ -56,6 +60,7 @@ export default function Navbar() {
               src={settings.logo_url}
               alt={settings?.site_name || 'Logo'}
               className="h-9 sm:h-11 w-auto object-contain"
+              style={{ borderRadius: logoRadius }}
             />
           ) : (
             <div className="flex items-center gap-2.5">
